@@ -42,6 +42,7 @@ test: library
 	./build/gbperf_trianglecount matrices/karate.mtx
 	# gbperf_ewise: m n nvals
 	./build/gbperf_ewise 1000 1000 10000
+	./build/gbperf_ewise 100 100 100 10000 10000
 
 etest: library
 	# gbperf_ewise: m n nvals
@@ -58,12 +59,16 @@ perf1: library
 	./build/gbperf_build 1000000 1000000 500000000 1
 
 ew: library
-	  ./build/gbperf_ewise 1000000 1000000 500000000 1
-	# ./build/gbperf_ewise  100000 100000  100000000 1
+	  ./build/gbperf_ewise 1000000 1000000 500000000
+	# ./build/gbperf_ewise  100000 100000  100000000
+
+ew3: library
+	# test with tiny nvals(A), large nvals(B) and nvals(M)
+	  ./build/gbperf_ewise 1000000 1000000    100000 500000000 500000000
 
 ew2: library
-	# ./build/gbperf_ewise 1000000 1000000 500000000 1
-	valgrind --leak-check=full --show-leak-kinds=all ./build/gbperf_ewise 1000 1000 30000 1
+	# ./build/gbperf_ewise 1000000 1000000 500000000
+	valgrind --leak-check=full --show-leak-kinds=all ./build/gbperf_ewise 1000 1000 30000
 
 sel: library
 	# ./build/gbperf_ewise 1000000 1000000 500000000 1

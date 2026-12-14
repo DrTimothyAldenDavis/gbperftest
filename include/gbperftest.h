@@ -15,6 +15,10 @@
 #include "../GraphBLAS/Source/global/GB_Global.h"
 #include "gbperf_um.h"
 
+#ifndef GRAPHBLAS_HAS_CUDA
+#error "gbperftest requires GraphBLAS to be compiled with CUDA"
+#endif
+
 void gbperftest_nothing (void) ;
 
 #define CHK(condition)                                                      \

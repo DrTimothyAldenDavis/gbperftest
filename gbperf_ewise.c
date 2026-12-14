@@ -9,6 +9,7 @@
 
 // usage:
 //     ./build/gbperf_ewise m n nvals
+//     ./build/gbperf_ewise m n anvals bnvals mnvals
 
 #include "gbperftest.h"
 
@@ -132,17 +133,31 @@ int main (int argc, char **argv)
     // build has no CUPTI, or if UM profiling is unavailable on this device)
     gbperf_um_t um = gbperf_um_create (device) ;
 
-    int64_t m = 50, n = 50, nvals = 100 ;
+    int64_t m = 50, n = 50, anvals = 100, bnvals = 100, mnvals = 100 ;
     if (argc >= 2) sscanf (argv [1], "%" PRId64, &m) ;
     if (argc >= 3) sscanf (argv [2], "%" PRId64, &n) ;
-    if (argc >= 4) sscanf (argv [3], "%" PRId64, &nvals) ;
-    printf ("Random problem: m %ld, n %ld, nvals %ld\n", m, n, nvals) ;
+    if (argc >= 4) sscanf (argv [3], "%" PRId64, &anvals) ;
+    if (argc >= 6)
+    {
+        if (argc >= 5) sscanf (argv [4], "%" PRId64, &bnvals) ;
+        if (argc >= 6) sscanf (argv [5], "%" PRId64, &mnvals) ;
+    }
+    else
+    {
+        // use the single anvals argument for all 3 matrices
+        bnvals = anvals ;
+        mnvals = anvals ;
+    }
+
+    printf ("Random problem: m %ld, n %ld, anvals %ld "
+        "bnvals %ld, mnvals %ld\n", m, n, anvals, bnvals, mnvals) ;
+
     uint64_t seed = 1 ;
-    OK (gbperf_random (&A, m, n, nvals, seed, msg)) ;
-    seed += nvals ;
-    OK (gbperf_random (&B, m, n, nvals, seed, msg)) ;
-    seed += nvals ;
-    OK (gbperf_random (&M, m, n, nvals, seed, msg)) ;
+    OK (gbperf_random (&A, m, n, anvals, seed, msg)) ;
+    seed += anvals ;
+    OK (gbperf_random (&B, m, n, bnvals, seed, msg)) ;
+    seed += bnvals ;
+    OK (gbperf_random (&M, m, n, mnvals, seed, msg)) ;
 
     // M = M mod 4
     OK (GxB_UnaryOp_new (&Mod4, (GxB_unary_function) gbperf_mod4,
@@ -161,18 +176,21 @@ int main (int argc, char **argv)
         OK (GxB_print (M, 3)) ;
     }
     #endif
-    uint64_t anvals, bnvals, mnvals ;
-    OK (GrB_Matrix_nvals (&anvals, A)) ;
-    OK (GrB_Matrix_nvals (&bnvals, B)) ;
-    OK (GrB_Matrix_nvals (&mnvals, M)) ;
-    printf ("nvals (A): %lu\n", anvals) ;
-    printf ("nvals (B): %lu\n", bnvals) ;
-    printf ("nvals (M): %lu\n", mnvals) ;
+    uint64_t anvals_actual, bnvals_actual, mnvals_actual ;
+    OK (GrB_Matrix_nvals (&anvals_actual, A)) ;
+    OK (GrB_Matrix_nvals (&bnvals_actual, B)) ;
+    OK (GrB_Matrix_nvals (&mnvals_actual, M)) ;
+    printf ("nvals (A): %lu\n", anvals_actual) ;
+    printf ("nvals (B): %lu\n", bnvals_actual) ;
+    printf ("nvals (M): %lu\n", mnvals_actual) ;
 
     GrB_Type type ;
     OK (GxB_Matrix_type (&type, A)) ;
 
-    bool check = (m <= 100000 && n <= 100000 && nvals <= 100000000) ;
+    bool check = (m <= 100000 && n <= 100000
+        && anvals_actual <= 100000000
+        && bnvals_actual <= 100000000
+        && mnvals_actual <= 100000000) ;
     printf ("check results: %d\n", check) ;
     double tt [8] ;
 
@@ -192,6 +210,7 @@ int main (int argc, char **argv)
     // test eWiseMult, structural mask
     //--------------------------------------------------------------------------
 
+    OK (GrB_set (GrB_GLOBAL, (int32_t) 1, GxB_BURBLE)) ;
     printf ("\n=========================== eWiseMult, with structural mask\n") ;
     #undef  METHOD
     #define METHOD                                                          \
@@ -199,6 +218,7 @@ int main (int argc, char **argv)
         OK (GrB_Matrix_set_INT32 (C, sparsity, GxB_SPARSITY_CONTROL)) ;     \
         OK (GrB_eWiseMult (C, M, NULL, GrB_PLUS_UINT64, A, B, GrB_DESC_S)) ;
     TEST_METHOD ("C=<M,struct>A.*B") ;
+    OK (GrB_set (GrB_GLOBAL, (int32_t) 0, GxB_BURBLE)) ;
 
     //--------------------------------------------------------------------------
     // test eWiseMult, valued mask

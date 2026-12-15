@@ -198,19 +198,21 @@ int main (int argc, char **argv)
     // test eWiseMult, no mask
     //--------------------------------------------------------------------------
 
+    // Using GrB_MINUS_UINT64 operator to test a non-commutative op.
+
     printf ("\n======================================== eWiseMult, no mask\n") ;
     #undef  METHOD
     #define METHOD                                                          \
         OK (GrB_Matrix_new (&C, type, m, n)) ;                              \
         OK (GrB_Matrix_set_INT32 (C, sparsity, GxB_SPARSITY_CONTROL)) ;     \
-        OK (GrB_eWiseMult (C, NULL, NULL, GrB_PLUS_UINT64, A, B, NULL)) ;
+        OK (GrB_eWiseMult (C, NULL, NULL, GrB_MINUS_UINT64, A, B, NULL)) ;
     TEST_METHOD ("C=A.*B") ;
 
     //--------------------------------------------------------------------------
     // test eWiseMult, structural mask
     //--------------------------------------------------------------------------
 
-    OK (GrB_set (GrB_GLOBAL, (int32_t) 1, GxB_BURBLE)) ;
+//  OK (GrB_set (GrB_GLOBAL, (int32_t) 1, GxB_BURBLE)) ;
     printf ("\n=========================== eWiseMult, with structural mask\n") ;
     #undef  METHOD
     #define METHOD                                                          \
@@ -218,7 +220,7 @@ int main (int argc, char **argv)
         OK (GrB_Matrix_set_INT32 (C, sparsity, GxB_SPARSITY_CONTROL)) ;     \
         OK (GrB_eWiseMult (C, M, NULL, GrB_PLUS_UINT64, A, B, GrB_DESC_S)) ;
     TEST_METHOD ("C=<M,struct>A.*B") ;
-    OK (GrB_set (GrB_GLOBAL, (int32_t) 0, GxB_BURBLE)) ;
+//  OK (GrB_set (GrB_GLOBAL, (int32_t) 0, GxB_BURBLE)) ;
 
     //--------------------------------------------------------------------------
     // test eWiseMult, valued mask
@@ -321,7 +323,7 @@ int main (int argc, char **argv)
     // test cast matrix
     //--------------------------------------------------------------------------
 
-    OK (GrB_set (GrB_GLOBAL, (int32_t) 1, GxB_BURBLE)) ;
+//  OK (GrB_set (GrB_GLOBAL, (int32_t) 1, GxB_BURBLE)) ;
     printf ("\n================== cast matrix\n") ;
     #undef  METHOD
     #define METHOD                                                          \

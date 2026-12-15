@@ -43,6 +43,7 @@ test: library
 	# gbperf_ewise: m n nvals
 	./build/gbperf_ewise 1000 1000 10000
 	./build/gbperf_ewise 100 100 100 10000 10000
+	./build/gbperf_ewise 100 100 10000 100 10000
 
 etest: library
 	# gbperf_ewise: m n nvals
@@ -65,6 +66,8 @@ ew: library
 ew3: library
 	# test with tiny nvals(A), large nvals(B) and nvals(M)
 	  ./build/gbperf_ewise 1000000 1000000    100000 500000000 500000000
+	# test with tiny nvals(B), large nvals(A) and nvals(M)
+	  ./build/gbperf_ewise 1000000 1000000 500000000    100000 500000000
 
 ew2: library
 	# ./build/gbperf_ewise 1000000 1000000 500000000
